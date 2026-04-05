@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="脱钙记录仪 - 记录样本脱钙过程，定时提醒检查">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="脱钙记录仪">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>脱钙记录仪</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        .install-banner {
+            background: #10b981;
+            color: white;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.875rem;
+            display: none;
+            cursor: pointer;
+        }
+
+        .install-banner.show {
+            display: block;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .main {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 0.625rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .batch-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .batch-item {
+            padding: 0.875rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .batch-item:hover {
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .batch-item.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .batch-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .batch-item-name {
+            font-weight: 500;
+            font-size: 0.9375rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-in_progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-pending_check {
+            background: #fef3c7;
+            color: #d97706;
+            animation: pulse 2s infinite;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .batch-item-info {
+            font-size: 0.8125rem;
+            color: #64748b;
+        }
+
+        .batch-item-timer {
+            font-size: 0.875rem;
+            color: #2563eb;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+
+        .batch-item-note {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-card {
+            display: none;
+        }
+
+        .detail-card.active {
+            display: block;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .detail-item-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-item-value {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .check-section {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .check-history {
+            margin-top: 1rem;
+        }
+
+        .check-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid #10b981;
+        }
+
+        .check-item.pending {
+            border-left-color: #f59e0b;
+        }
+
+        .check-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .check-item-time {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .check-item-result {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .check-item-note {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .notification-permission {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .notification-permission.show {
+            display: block;
+        }
+
+        .notification-permission p {
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .reminder-form {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .reminder-form h4 {
+            font-size: 0.9375rem;
+            margin-bottom: 1rem;
+            color: #d97706;
+        }
+
+        .duration-input {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .duration-input input {
+            width: 70px;
+        }
+
+        .duration-input span {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="install-banner" id="installBanner" onclick="installApp()">
+        点击安装应用到桌面
+    </div>
+
+    <header class="header">
+        <h1>脱钙记录仪</h1>
+        <p>记录样本脱钙过程，定时提醒检查</p>
+    </header>
+
+    <main class="main">
+        <aside class="sidebar">
+            <div class="notification-permission" id="notificationPermission">
+                <p>需要开启通知权限才能收到提醒</p>
+                <button class="btn btn-warning" onclick="requestNotificationPermission()">开启通知</button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">新建批次</h3>
+                <form id="addBatchForm">
+                    <div class="form-group">
+                        <label>样本名称/编号</label>
+                        <input type="text" id="sampleName" placeholder="例如: 20260405-01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>样本数量</label>
+                        <input type="number" id="sampleCount" min="1" value="1" placeholder="数量">
+                    </div>
+                    <div class="form-group">
+                        <label>注意事项 (可选)</label>
+                        <input type="text" id="sampleNote" placeholder="例如: 骨组织、EDTA脱钙液">
+                    </div>
+                    <div class="form-group">
+                        <label>起始时间</label>
+                        <input type="datetime-local" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>预计脱钙时长</label>
+                        <div class="duration-input">
+                            <input type="number" id="durationDays" min="0" max="30" value="1" required>
+                            <span>天</span>
+                            <input type="number" id="durationHours" min="0" max="23" value="0" required>
+                            <span>小时</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加批次</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">数据管理</h3>
+                <div class="toolbar">
+                    <button class="btn btn-secondary" onclick="exportData()">导出数据</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">导入数据</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">批次列表</h3>
+                <div class="batch-list" id="batchList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>暂无批次记录</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <section class="content">
+            <div class="card detail-card" id="detailCard">
+                <div class="detail-header">
+                    <h2 class="detail-title" id="detailTitle">批次详情</h2>
+                    <button class="btn btn-secondary" onclick="deleteCurrentBatch()">删除</button>
+                </div>
+                
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-item-label">样本名称</div>
+                        <div class="detail-item-value" id="detailSampleName">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-label">样本数量</div>
+                        <div class="detail-item-value" id="detailSampleCount">-</div>
+                    </div>
+                    <div class="detail-item" id="detailNoteItem" style="display:none">
+                        <div class="detail-item-label">注意事项</div>
+                        <div class="detail-item-value" id="detailNote">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-label">状态</div>
+                        <div class="detail-item-value" id="detailStatus">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-label">起始时间</div>
+                        <div class="detail-item-value" id="detailStartTime">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-label">预计完成时间</div>
+                        <div class="detail-item-value" id="detailEndTime">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-label">预计时长</div>
+                        <div class="detail-item-value" id="detailDuration">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-label">剩余时间</div>
+                        <div class="detail-item-value" id="detailRemaining">-</div>
+                    </div>
+                </div>
+
+                <div class="check-section">
+                    <h4>检查记录</h4>
+                    <div class="reminder-form" id="reminderForm" style="display:none">
+                        <h4>⏰ 提醒时间到!</h4>
+                        <div class="form-group">
+                            <label>检查备注 (可选)</label>
+                            <input type="text" id="checkNote" placeholder="记录检查情况...">
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" onclick="recordCheck(true)">已完成</button>
+                            <button class="btn btn-warning" onclick="showExtendForm()">未完成</button>
+                        </div>
+                        <div id="extendForm" style="display:none; margin-top: 1rem;">
+                            <div class="form-group">
+                                <label>设置下次提醒时间</label>
+                                <div class="duration-input">
+                                    <input type="number" id="extendDays" min="0" max="30" value="0" style="width: 70px;">
+                                    <span>天</span>
+                                    <input type="number" id="extendHours" min="1" max="23" value="1" style="width: 70px;">
+                                    <span>小时后</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="recordCheck(false)" style="margin-top: 0.5rem;">确认延长</button>
+                        </div>
+                    </div>
+                    <div class="check-history" id="checkHistory"></div>
+                </div>
+            </div>
+
+            <div class="card detail-card active" id="emptyDetail">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔬</div>
+                    <p>选择左侧批次查看详情</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let data = { batches: [] };
+        let selectedBatchId = null;
+        let checkInterval = null;
+        let deferredPrompt = null;
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function formatTime(date) {
+            return new Date(date).toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDuration(minutes) {
+            const days = Math.floor(minutes / (60 * 24));
+            const hours = Math.floor((minutes % (60 * 24)) / 60);
+            const mins = minutes % 60;
+            
+            let result = '';
+            if (days > 0) {
+                result += `${days}天`;
+            }
+            if (hours > 0) {
+                result += `${hours}小时`;
+            }
+            if (mins > 0) {
+                result += `${mins}分钟`;
+            }
+            return result || '0分钟';
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'in_progress': '进行中',
+                'pending_check': '待检查',
+                'completed': '已完成'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getStatusClass(status) {
+            return `status-${status}`;
+        }
+
+        function calculateRemainingTime(batch) {
+            let targetTime;
+            
+            if (batch.status === 'pending_check') {
+                const lastCheck = batch.checks[batch.checks.length - 1];
+                if (lastCheck && lastCheck.nextReminder) {
+                    targetTime = new Date(lastCheck.nextReminder).getTime();
+                } else {
+                    targetTime = new Date(batch.startTime).getTime() + batch.estimatedDuration * 60 * 1000;
+                }
+            } else {
+                targetTime = new Date(batch.startTime).getTime() + batch.estimatedDuration * 60 * 1000;
+            }
+            
+            const now = Date.now();
+            const diff = targetTime - now;
+            
+            if (diff <= 0) {
+                return '已超时';
+            }
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            
+            let result = '';
+            if (days > 0) {
+                result += `${days}天`;
+            }
+            if (hours > 0) {
+                result += `${hours}小时`;
+            }
+            if (minutes > 0 || result === '') {
+                result += `${minutes}分钟`;
+            }
+            return result;
+        }
+
+        function renderBatchList() {
+            const listEl = document.getElementById('batchList');
+            
+            if (data.batches.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>暂无批次记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sortedBatches = [...data.batches].sort((a, b) => {
+                const statusOrder = { 'pending_check': 0, 'in_progress': 1, 'completed': 2 };
+                return (statusOrder[a.status] || 3) - (statusOrder[b.status] || 3);
+            });
+            
+            listEl.innerHTML = sortedBatches.map(batch => `
+                <div class="batch-item ${selectedBatchId === batch.id ? 'active' : ''}" 
+                     onclick="selectBatch('${batch.id}')">
+                    <div class="batch-item-header">
+                        <span class="batch-item-name">${escapeHtml(batch.sampleName)}</span>
+                        <span class="status-badge ${getStatusClass(batch.status)}">
+                            ${getStatusText(batch.status)}
+                        </span>
+                    </div>
+                    <div class="batch-item-info">
+                        ${batch.sampleCount ? batch.sampleCount + '个' : ''} ${formatTime(batch.startTime)}
+                    </div>
+                    ${batch.sampleNote ? `<div class="batch-item-note">${escapeHtml(batch.sampleNote)}</div>` : ''}
+                    ${batch.status !== 'completed' ? `
+                        <div class="batch-item-timer">
+                            剩余: ${calculateRemainingTime(batch)}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function selectBatch(id) {
+            selectedBatchId = id;
+            renderBatchList();
+            renderDetail();
+        }
+
+        function renderDetail() {
+            const detailCard = document.getElementById('detailCard');
+            const emptyDetail = document.getElementById('emptyDetail');
+            const reminderForm = document.getElementById('reminderForm');
+            
+            if (!selectedBatchId) {
+                detailCard.classList.remove('active');
+                emptyDetail.classList.add('active');
+                return;
+            }
+            
+            const batch = data.batches.find(b => b.id === selectedBatchId);
+            if (!batch) {
+                detailCard.classList.remove('active');
+                emptyDetail.classList.add('active');
+                return;
+            }
+            
+            detailCard.classList.add('active');
+            emptyDetail.classList.remove('active');
+            
+            document.getElementById('detailTitle').textContent = batch.sampleName;
+            document.getElementById('detailSampleName').textContent = batch.sampleName;
+            document.getElementById('detailSampleCount').textContent = batch.sampleCount ? batch.sampleCount + '个' : '-';
+            
+            const noteItem = document.getElementById('detailNoteItem');
+            const noteValue = document.getElementById('detailNote');
+            if (batch.sampleNote) {
+                noteItem.style.display = 'block';
+                noteValue.textContent = batch.sampleNote;
+            } else {
+                noteItem.style.display = 'none';
+            }
+            
+            document.getElementById('detailStartTime').textContent = formatTime(batch.startTime);
+            document.getElementById('detailDuration').textContent = formatDuration(batch.estimatedDuration);
+            
+            const endTime = new Date(batch.startTime).getTime() + batch.estimatedDuration * 60 * 1000;
+            document.getElementById('detailEndTime').textContent = formatTime(endTime);
+            document.getElementById('detailRemaining').textContent = calculateRemainingTime(batch);
+            
+            const statusBadge = document.getElementById('detailStatus');
+            statusBadge.innerHTML = `<span class="status-badge ${getStatusClass(batch.status)}">${getStatusText(batch.status)}</span>`;
+            
+            if (batch.status === 'pending_check') {
+                reminderForm.style.display = 'block';
+            } else {
+                reminderForm.style.display = 'none';
+            }
+            
+            const checkHistory = document.getElementById('checkHistory');
+            if (batch.checks.length === 0) {
+                checkHistory.innerHTML = '<p style="color: #64748b; font-size: 0.875rem;">暂无检查记录</p>';
+            } else {
+                checkHistory.innerHTML = batch.checks.map(check => `
+                    <div class="check-item ${check.completed ? '' : 'pending'}">
+                        <div class="check-item-header">
+                            <span class="check-item-time">${formatTime(check.time)}</span>
+                            <span class="check-item-result" style="color: ${check.completed ? '#10b981' : '#f59e0b'}">
+                                ${check.completed ? '✓ 已完成' : '⏰ 延长提醒'}
+                            </span>
+                        </div>
+                        ${check.note ? `<div class="check-item-note">${escapeHtml(check.note)}</div>` : ''}
+                        ${check.nextReminder ? `<div class="check-item-note">下次提醒: ${formatTime(check.nextReminder)}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function showExtendForm() {
+            document.getElementById('extendForm').style.display = 'block';
+        }
+
+        function recordCheck(completed) {
+            if (!selectedBatchId) return;
+            
+            const batch = data.batches.find(b => b.id === selectedBatchId);
+            if (!batch) return;
+            
+            const note = document.getElementById('checkNote').value;
+            const extendDays = parseInt(document.getElementById('extendDays').value) || 0;
+            const extendHours = parseInt(document.getElementById('extendHours').value) || 1;
+            const extendMinutes = extendDays * 24 * 60 + extendHours * 60;
+            
+            const checkRecord = {
+                time: new Date().toISOString(),
+                completed: completed,
+                note: note,
+                nextReminder: null
+            };
+            
+            if (!completed) {
+                checkRecord.nextReminder = new Date(Date.now() + extendMinutes * 60 * 1000).toISOString();
+                batch.status = 'pending_check';
+            } else {
+                batch.status = 'completed';
+            }
+            
+            batch.checks.push(checkRecord);
+            saveData();
+            renderBatchList();
+            renderDetail();
+            
+            document.getElementById('checkNote').value = '';
+            document.getElementById('extendForm').style.display = 'none';
+            document.getElementById('extendDays').value = '0';
+            document.getElementById('extendHours').value = '1';
+        }
+
+        function deleteCurrentBatch() {
+            if (!selectedBatchId) return;
+            if (!confirm('确定要删除这个批次吗？')) return;
+            
+            data.batches = data.batches.filter(b => b.id !== selectedBatchId);
+            selectedBatchId = null;
+            saveData();
+            renderBatchList();
+            renderDetail();
+        }
+
+        document.getElementById('addBatchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const sampleName = document.getElementById('sampleName').value.trim();
+            const startTime = document.getElementById('startTime').value;
+            const durationDays = parseInt(document.getElementById('durationDays').value) || 0;
+            const durationHours = parseInt(document.getElementById('durationHours').value) || 0;
+            
+            if (!sampleName || !startTime) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            const totalMinutes = durationDays * 24 * 60 + durationHours * 60;
+            if (totalMinutes <= 0) {
+                alert('请设置有效的脱钙时长');
+                return;
+            }
+            
+            const sampleCount = parseInt(document.getElementById('sampleCount').value) || 1;
+            const sampleNote = document.getElementById('sampleNote').value.trim();
+            
+            const newBatch = {
+                id: generateId(),
+                sampleName: sampleName,
+                sampleCount: sampleCount,
+                sampleNote: sampleNote,
+                startTime: new Date(startTime).toISOString(),
+                estimatedDuration: totalMinutes,
+                status: 'in_progress',
+                checks: []
+            };
+            
+            data.batches.push(newBatch);
+            saveData();
+            renderBatchList();
+            
+            document.getElementById('sampleName').value = '';
+            document.getElementById('sampleCount').value = '1';
+            document.getElementById('sampleNote').value = '';
+            document.getElementById('durationDays').value = '1';
+            document.getElementById('durationHours').value = '0';
+            
+            selectBatch(newBatch.id);
+        });
+
+        function checkReminders() {
+            const now = Date.now();
+            let hasNotification = false;
+            
+            data.batches.forEach(batch => {
+                if (batch.status === 'in_progress') {
+                    const endTime = new Date(batch.startTime).getTime() + batch.estimatedDuration * 60 * 1000;
+                    if (now >= endTime) {
+                        batch.status = 'pending_check';
+                        hasNotification = true;
+                    }
+                } else if (batch.status === 'pending_check') {
+                    const lastCheck = batch.checks[batch.checks.length - 1];
+                    if (lastCheck && lastCheck.nextReminder) {
+                        if (now >= new Date(lastCheck.nextReminder).getTime()) {
+                            hasNotification = true;
+                        }
+                    }
+                }
+            });
+            
+            if (hasNotification) {
+                saveData();
+                renderBatchList();
+                renderDetail();
+                sendNotification();
+            } else {
+                renderBatchList();
+                if (selectedBatchId) {
+                    renderDetail();
+                }
+            }
+        }
+
+        function sendNotification() {
+            if (Notification.permission === 'granted') {
+                const pendingBatches = data.batches.filter(b => b.status === 'pending_check');
+                if (pendingBatches.length > 0) {
+                    const batchNames = pendingBatches.map(b => b.sampleName).join(', ');
+                    new Notification('脱钙记录仪提醒', {
+                        body: `样本 ${batchNames} 需要检查了！`,
+                        icon: 'icons/icon-192.png',
+                        tag: 'decalcification-reminder'
+                    });
+                }
+            }
+        }
+
+        function requestNotificationPermission() {
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    document.getElementById('notificationPermission').classList.remove('show');
+                }
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('decalcification_data', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('decalcification_data');
+            if (saved) {
+                try {
+                    data = JSON.parse(saved);
+                } catch (e) {
+                    data = { batches: [] };
+                }
+            }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            const now = new Date().toISOString().slice(0, 10);
+            a.download = `decalcification-data-${now}.json`;
+            a.click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.batches && Array.isArray(imported.batches)) {
+                        data = imported;
+                        selectedBatchId = null;
+                        saveData();
+                        renderBatchList();
+                        renderDetail();
+                        alert('数据导入成功！');
+                    } else {
+                        alert('数据格式不正确');
+                    }
+                } catch (err) {
+                    alert('文件读取失败');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('installBanner').classList.remove('show');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (!window.matchMedia('(display-mode: standalone)').matches) {
+                document.getElementById('installBanner').classList.add('show');
+            }
+        });
+
+        function init() {
+            loadData();
+            
+            const now = new Date();
+            now.setSeconds(0, 0);
+            document.getElementById('startTime').value = now.toISOString().slice(0, 16);
+            
+            if (Notification.permission === 'default') {
+                document.getElementById('notificationPermission').classList.add('show');
+            }
+            
+            checkInterval = setInterval(checkReminders, 10000);
+            checkReminders();
+            renderBatchList();
+            
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker 注册成功'))
+                    .catch(err => console.log('Service Worker 注册失败'));
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

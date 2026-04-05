@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>生成图标</title>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #f0f0f0; }
+        .icons { display: flex; flex-wrap: wrap; gap: 20px; }
+        .icon-item { text-align: center; }
+        canvas { border: 1px solid #ccc; }
+        span { display: block; margin-top: 5px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>脱钙记录仪 图标</h1>
+    <p>右键点击图片 → 另存为，保存到 icons 文件夹</p>
+    <div class="icons">
+        <div class="icon-item"><canvas id="c72" width="72" height="72"></canvas><span>72x72</span></div>
+        <div class="icon-item"><canvas id="c96" width="96" height="96"></canvas><span>96x96</span></div>
+        <div class="icon-item"><canvas id="c128" width="128" height="128"></canvas><span>128x128</span></div>
+        <div class="icon-item"><canvas id="c144" width="144" height="144"></canvas><span>144x144</span></div>
+        <div class="icon-item"><canvas id="c152" width="152" height="152"></canvas><span>152x152</span></div>
+        <div class="icon-item"><canvas id="c192" width="192" height="192"></canvas><span>192x192</span></div>
+        <div class="icon-item"><canvas id="c384" width="384" height="384"></canvas><span>384x384</span></div>
+        <div class="icon-item"><canvas id="c512" width="512" height="512"></canvas><span>512x512</span></div>
+    </div>
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        sizes.forEach(size => {
+            const canvas = document.getElementById('c' + size);
+            const ctx = canvas.getContext('2d');
+            const r = size * 0.15;
+            
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, r);
+            ctx.fill();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size * 0.45}px system-ui`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔬', size/2, size/2);
+        });
+    </script>
+</body>
+</html>
